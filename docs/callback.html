@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Authorization - estbot</title>
+<meta name="description" content="OAuth redirect page of estbot: shows the result of the TikTok authorization.">
+<style>
+  :root { --bg:#f7f8fa; --panel:#fff; --ink:#1b2330; --muted:#5b6676; --line:#dde2ea; --accent:#0e8a6a; --bad:#c0392b; --chip:#eef3f8; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#10141a; --panel:#171d25; --ink:#e6ebf2; --muted:#9aa6b6; --line:#2a3340; --accent:#3cc79c; --bad:#ff7b6b; --chip:#1f2833; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:640px; margin:0 auto; padding:56px 16px 64px; }
+  nav { font-size:.9rem; margin-bottom:20px; display:flex; flex-wrap:wrap; gap:14px; }
+  a { color:var(--accent); }
+  h1 { font-size:1.6rem; line-height:1.25; margin:0 0 12px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:18px 22px 22px; }
+  .ok { color:var(--accent); } .bad { color:var(--bad); }
+  .code { display:block; margin:10px 0 6px; padding:10px 12px; background:var(--chip); border-radius:8px;
+          font:.9em ui-monospace,SFMono-Regular,Menlo,monospace; word-break:break-all; user-select:all; }
+  .muted { color:var(--muted); font-size:.9rem; }
+  [hidden] { display:none; }
+</style>
+</head>
+<body>
+<main>
+<nav><a href="youtube-auto-uploader.html">Home</a><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Service</a></nav>
+<h1>estbot · TikTok authorization</h1>
+<div class="card">
+  <div id="done" hidden>
+    <p class="ok"><strong>Authorization complete.</strong></p>
+    <p>estbot may now publish videos to the TikTok account that just granted access. Copy the address of this page
+       (or the code below) into the estbot setup command; this page itself stores and sends nothing.</p>
+    <span class="code" id="code"></span>
+    <p class="muted">The code works once and expires after a few minutes.</p>
+  </div>
+  <div id="failed" hidden>
+    <p class="bad"><strong>Authorization was not completed.</strong></p>
+    <p id="reason"></p>
+    <p class="muted">Start again from the authorization link given by the estbot setup command.</p>
+  </div>
+  <div id="none" hidden>
+    <p>This is the redirect page of estbot's TikTok authorization. Open it through the authorization link given by the
+       estbot setup command; opened by itself it has nothing to show.</p>
+  </div>
+</div>
+</main>
+<script>
+  // Shows what TikTok put in the address; nothing is stored, nothing is sent anywhere.
+  (function () {
+    var q = new URLSearchParams(location.search);
+    var code = q.get("code"), error = q.get("error");
+    function show(id) { document.getElementById(id).hidden = false; }
+    if (code) {
+      document.getElementById("code").textContent = code;
+      show("done");
+    } else if (error) {
+      document.getElementById("reason").textContent = (q.get("error_description") || error);
+      show("failed");
+    } else {
+      show("none");
+    }
+  })();
+</script>
+</body>
+</html>
